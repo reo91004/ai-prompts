@@ -208,6 +208,15 @@ if HOME="$TMP_HOME" bash "$ROOT/install.sh" --without-statusline --verify > "$TM
 fi
 cmp "$TMP_HOME/drift.toml" "$TMP_HOME/.codex/config.toml"
 cp "$TMP_HOME/expected-config.toml" "$TMP_HOME/.codex/config.toml"
+# Claude Code's own skill sync and delete staging must not fail verification; a stray skill still must.
+mkdir -p "$TMP_HOME/.claude/skills/synced/account" "$TMP_HOME/.claude/skills/.trash/old"
+HOME="$TMP_HOME" UNIVERSAL_RESEARCH_AGENT_KIT_SKIP_INTEGRATIONS=1 bash "$ROOT/install.sh" --without-statusline --verify > "$TMP_HOME/verify-synced.log" 2>&1 ||
+  { cat "$TMP_HOME/verify-synced.log" >&2; echo "verification rejected Claude Code's synced skills" >&2; exit 1; }
+mkdir -p "$TMP_HOME/.claude/skills/stray-skill"
+if HOME="$TMP_HOME" UNIVERSAL_RESEARCH_AGENT_KIT_SKIP_INTEGRATIONS=1 bash "$ROOT/install.sh" --without-statusline --verify > "$TMP_HOME/verify-stray.log" 2>&1; then
+  echo "verification accepted an unexpected Claude skill" >&2; exit 1
+fi
+rm -rf "$TMP_HOME/.claude/skills/synced" "$TMP_HOME/.claude/skills/.trash" "$TMP_HOME/.claude/skills/stray-skill"
 
 state="$TMP_HOME/.universal-research-agent-kit"
 mkdir -p "$state/backups/run.fixture" "$state/.lock"

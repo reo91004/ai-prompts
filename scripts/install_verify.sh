@@ -30,6 +30,8 @@ verify_platform_additions() {
       if [ -d "$ROOT/skills/$name" ]; then continue; fi
       if [ "$name" = humanizer ] && [ -n "${HUMANIZER_REVISION:-}" ] && [ "$HUMANIZER_REVISION" != - ]; then continue; fi
       if [ "$name" = graphify ] && [ "$target" = "$HOME/.claude/skills" ] && [ "$tooling_status_for_prompt" = installed ]; then continue; fi
+      # Claude Code recreates its claude.ai skill sync and delete staging here on its own.
+      if [ "$target" = "$HOME/.claude/skills" ] && { [ "$name" = synced ] || [ "$name" = .trash ]; }; then continue; fi
       echo "Unexpected global user-skill entry: $entry"; missing=1
     done
   done
