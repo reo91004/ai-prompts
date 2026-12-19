@@ -10,7 +10,7 @@ Remove revision history, debugging chronology, internal variable names, run iden
 
 Lead with the supported result and describe the conditions in which it was obtained. For example, prefer "We verified pixel equality on two images" to "The verification is limited to two images." State the actual sampling unit and repeat count directly. Preserve numerical values, units, denominators, citations, attribution, and uncertainty.
 
-Remove routine defensive qualifications, speculative objections, and sentences listing unclaimed conclusions. Include a condition wherever it is needed to interpret a method or result accurately. Keep the general Limitations discussion concise and factual. Editing tone must not broaden a claim, change a denominator, turn repeated measurements into independent samples, or remove a result needed to judge the central claim.
+State each claim at the strongest wording its evidence supports, with its scope inside the same sentence ([argument design](argument.md#claim-strength)); under-claiming misleads as much as over-claiming. Remove routine defensive qualifications, speculative objections, and sentences listing unclaimed conclusions. Include a condition wherever it is needed to interpret a method or result accurately. Keep the general Limitations discussion concise and factual. Editing tone must not broaden a claim, change a denominator, turn repeated measurements into independent samples, or remove a result needed to judge the central claim.
 
 Explain a practical alternative, such as storing a latent representation and seed, in terms of its purpose and measured properties. Its usefulness should not be framed as an apology for the chosen method.
 

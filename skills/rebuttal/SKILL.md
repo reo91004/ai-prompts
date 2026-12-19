@@ -34,7 +34,7 @@ Write a complete draft within the limit early, marking anything not yet establis
 
 ## Before posting
 
-Check once, then use at most one independent reviewer under `review-budget`; a reviewer that refuses or returns nothing counts as no review.
+Check once, then use at most one independent reviewer under `evidence-gate`; a reviewer that refuses or returns nothing counts as no review.
 
 - Every number traces to the submitted manuscript or an evidence file, and every claim stays within the scope that source supports.
 - Every promised manuscript change is in the ledger.
