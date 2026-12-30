@@ -323,9 +323,27 @@ class RuntimeTests(unittest.TestCase):
             self.assertTrue(runtime.tomllib.loads(oauth.decode())["model_providers"]["headroom"]["requires_openai_auth"])
             runtime.install()
             self.assertEqual(oauth, runtime.CONFIG.read_bytes())
+        (runtime.CONFIG.parent / "auth.json").write_text('{"auth_mode": "apikey"}')
         runtime.install()
         self.assertEqual(original, runtime.CONFIG.read_bytes())
         self.assertEqual(sum(call[1] == "apply" for call in self.calls), 1)
+
+    def test_session_start_follows_login_logout_and_api_key(self):
+        self.install()
+        api_key = runtime.CONFIG.read_bytes()
+        auth = runtime.CONFIG.parent / "auth.json"
+        auth.write_text('{"auth_mode": "chatgpt"}')
+        with patch.object(runtime, "codex_oauth", return_value=True):
+            runtime.ensure_running()
+        oauth = runtime.CONFIG.read_bytes()
+        self.assertTrue(runtime.tomllib.loads(oauth.decode())["model_providers"]["headroom"]["requires_openai_auth"])
+        auth.unlink()
+        runtime.ensure_running()
+        runtime.install()
+        self.assertEqual(oauth, runtime.CONFIG.read_bytes())
+        auth.write_text('{"auth_mode": "apikey"}')
+        runtime.ensure_running()
+        self.assertEqual(api_key, runtime.CONFIG.read_bytes())
 
     def test_failed_cleanup_retains_ownership_even_without_upstream_manifest(self):
         original = runtime.CONFIG.read_bytes()

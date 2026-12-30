@@ -260,7 +260,7 @@ def check_provider():
         fail("Codex persistent Headroom provider is missing or changed; rerun install.sh.")
     if not provider.get("supports_websockets"):
         fail("Codex Headroom provider is missing WebSocket support.")
-    if bool(provider.get("requires_openai_auth")) != codex_oauth():
+    if auth_flag_stale(provider):
         fail("Codex authentication changed since installation. Rerun install.sh, then restart Desktop/daemon.")
 
 
@@ -347,14 +347,22 @@ def codex_oauth():
     return codex_uses_chatgpt_auth(CONFIG.parent / "auth.json")
 
 
+def auth_flag_stale(provider):
+    required, oauth = bool(provider.get("requires_openai_auth")), codex_oauth()
+    # Logged out is not an API-key login: keep the flag so Codex opens its own sign-in screen.
+    if required and not oauth and not (CONFIG.parent / "auth.json").exists():
+        return False
+    return required != oauth
+
+
 def sync_codex_auth():
-    # First installation may precede login. Refresh only the owned auth flag;
+    # Login can follow installation or change later. Refresh only the owned auth flag;
     # provider reapplication would rewrite other settings and thread records.
     original = CONFIG.read_text()
-    desired = codex_oauth()
     provider = tomllib.loads(original).get("model_providers", {}).get("headroom", {})
-    if bool(provider.get("requires_openai_auth")) == desired:
+    if not auth_flag_stale(provider):
         return
+    desired = not provider.get("requires_openai_auth")
     if original.count(START) != 1 or original.count(END) != 1:
         fail("Cannot update authentication: kit provider markers are missing or ambiguous.")
     begin, end = original.index(START), original.index(END)
@@ -565,6 +573,7 @@ def ensure_running():
             manifest()
             if not port_open():
                 start_service()
+    sync_codex_auth()
     check(quiet=True)
 
 

@@ -59,7 +59,7 @@ Codex는 공식 standalone, Claude Code는 공식 native 설치로 통일합니�
 
 CLI 로그인은 `codex login --device-auth`를 기본으로 사용합니다. 터미널에 표시된 링크를 브라우저에서 열고 일회용 코드를 입력하세요. 기기 코드 로그인이 비활성화되어 있으면 개인 계정의 ChatGPT 보안 설정 또는 워크스페이스 관리자 권한 설정에서 활성화해야 합니다. [공식 기기 코드 로그인 안내](https://learn.chatgpt.com/docs/auth#preferred-device-code-authentication-beta)
 
-새 컴퓨터에서 Codex에 처음 로그인하거나 인증 방식을 바꾼 뒤에는 `sh install.sh`를 한 번 더 실행하고 Desktop/daemon을 재시작합니다. 재설치가 kit provider의 OAuth flag만 현재 인증 방식에 맞게 갱신합니다. 일반 세션 실행은 전역 설정을 바꾸지 않습니다.
+로그인, 로그아웃, 계정 전환 뒤에 `install.sh`를 다시 실행할 필요는 없습니다. `codex`나 `claude`를 시작할 때 kit provider의 OAuth flag만 현재 인증 방식에 맞게 갱신하고, 로그아웃 상태면 Codex의 로그인 화면이 그대로 열립니다. 그 밖의 전역 설정은 바꾸지 않습니다. 이미 떠 있는 Desktop/daemon은 인증을 바꾼 뒤 재시작합니다.
 
 | 실행 위치와 명령 | 처리 |
 |---|---|
