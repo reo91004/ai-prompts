@@ -10,7 +10,7 @@ Start every experiment command with the project's detached runner or this skill'
 <skill-dir>/scripts/run_detached.sh private_work/experiments/<date>-<id>-<topic>/a<N> -- python experiments/explore/x.py --config configs/x.json
 ```
 
-The script detaches the command into its own session and writes `command`, `started_at`, `pid`, `log`, and, when the command ends, `exit_code` into the run directory. Before launching, add the run directory, exact wait command, linked card when applicable, and next action to `Running` in `.plans/HANDOVER.md`.
+The script detaches the command into its own session and writes `command`, `started_at`, `pid`, `log`, and, when the command ends, `exit_code` into the run directory. Where `systemd-run` reaches a user manager (Linux), the run is started as a transient systemd user service named in `unit`: a child of the user manager in its own cgroup, with the caller's environment and directory. It therefore outlives an agent host that adopts orphans as a child subreaper and kills its descendant tree when the session closes, or tears down the agent's cgroup; `systemctl --user stop "$(cat <run-dir>/unit)"` stops the whole run, children included. Elsewhere (macOS, a sandbox without the user bus) the new session alone is used. Before launching, add the run directory, exact wait command, linked card when applicable, and next action to `Running` in `.plans/HANDOVER.md`.
 
 ## Wait
 

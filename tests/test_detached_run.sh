@@ -8,6 +8,10 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 "$S/run_detached.sh" "$T/a1" -- bash -c 'echo hello; sleep 2; exit 3' >/dev/null
 pid="$(cat "$T/a1/pid")"
 [ "$(ps -o pgid= -p "$pid" | tr -d ' ')" != "$(ps -o pgid= -p $$ | tr -d ' ')" ]
+# Where systemd-run reaches a user manager the run is a user service: its own cgroup, and a child of the manager rather
+# than of the launching agent, so a subreaper's tree kill cannot reach it.
+[ ! -e "$T/a1/unit" ] || { grep -q "/$(cat "$T/a1/unit")\$" "/proc/$pid/cgroup" && [ "$(ps -o comm= -p "$pid")" = bash ] &&
+  [ "$(ps -o comm= -p "$(ps -o ppid= -p "$pid" | tr -d ' ')")" = systemd ]; }
 out="$("$S/wait_run.sh" "$T/a1")"
 [ "$out" = "run ended: exit_code=3 dir=$T/a1" ]
 grep -qx hello "$T/a1/log"
@@ -60,4 +64,8 @@ fi
 [ ! -e "$T/a6" ]
 CODEX_SANDBOX=seatbelt CODEX_THREAD_ID=thread-1 RUN_WAKE_THREAD= "$S/run_detached.sh" "$T/a7" -- true >/dev/null
 "$S/wait_run.sh" "$T/a7" >/dev/null
+# A systemd-run that cannot start a service leaves the run in its own session only.
+mkdir -p "$T/nosd" && printf '#!/bin/sh\nexit 1\n' > "$T/nosd/systemd-run" && chmod +x "$T/nosd/systemd-run"
+PATH="$T/nosd:$PATH" "$S/run_detached.sh" "$T/a8" -- bash -c 'exit 5' >/dev/null
+[ "$("$S/wait_run.sh" "$T/a8" || true)" = "run ended: exit_code=5 dir=$T/a8" ] && [ ! -e "$T/a8/unit" ]
 echo "detached run test passed"
